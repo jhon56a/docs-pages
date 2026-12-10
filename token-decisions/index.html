@@ -1,0 +1,604 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Token decisions for review</title>
+<meta name="claude:search" content="Documentation page about the design token decisions for the Let's Botanize website, written to review with development. It explains spacing with measurements marked on a real section of the design, shows how one fill token applies to several components and compares that with per-component tokens, and ends with numbered decisions and questions for the developers. It looks like a notes page from a design system: white background, one text column and figures with colored marks.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* Layout idea: a documentation page. One narrow text column; figures are wide grey panels with colored measurement marks. Single light theme by choice. */
+:root {
+  color-scheme: light;
+  --bg: #FFFFFF;
+  --panel: #FAFAFA;
+  --text: #181D27;
+  --muted: #535862;
+  --line: #E9EAEB;
+  --c-section: #D92D20;  /* space-section */
+  --c-page: #1570EF;     /* space-page */
+  --c-gap: #7A5AF8;      /* space-gap */
+  --c-space: #079455;    /* space-{scale} */
+  --body: "Inter", "Segoe UI", Arial, sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, Menlo, Consolas, monospace;
+}
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: var(--bg); color: var(--text); font: 400 15px/1.6 var(--body); }
+main { max-width: 1000px; margin: 0 auto; padding: 24px 24px 96px; display: flex; flex-direction: column; gap: 64px; }
+h1, h2, h3, h4 { margin: 0; font-weight: 600; text-wrap: balance; color: var(--text); }
+h1 { font-size: clamp(32px, 5vw, 44px); line-height: 1.1; letter-spacing: -.02em; }
+h2 { font-size: 24px; line-height: 1.25; letter-spacing: -.01em; }
+h3 { font-size: 17px; line-height: 1.4; }
+h4 { font-size: 14px; line-height: 1.4; }
+p { margin: 0; max-width: 62ch; color: var(--muted); }
+code, .mono { font-family: var(--mono); font-size: .88em; }
+code { background: #F5F5F5; border: 1px solid var(--line); border-radius: 4px; padding: 0 4px; color: var(--text); }
+a { color: inherit; }
+a:focus-visible { outline: 2px solid var(--text); outline-offset: 2px; }
+
+/* Header card */
+.hero { background: var(--panel); border-radius: 16px; padding: 24px 28px 40px; display: flex; flex-direction: column; gap: 56px; }
+.crumbs { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 24px; font-size: 14px; font-weight: 600; }
+.crumbs span:last-child { font-weight: 400; color: var(--muted); }
+.hero-text { display: flex; flex-direction: column; gap: 12px; }
+.ask { border: 1px solid var(--line); border-radius: 12px; padding: 20px 24px; display: flex; flex-direction: column; gap: 6px; }
+.toc { display: flex; flex-wrap: wrap; gap: 6px 20px; font-size: 14px; font-weight: 500; }
+
+section { display: flex; flex-direction: column; gap: 24px; scroll-margin-top: 16px; }
+.block { display: flex; flex-direction: column; gap: 12px; }
+section > h2 { padding-top: 28px; border-top: 1px solid var(--line); }
+
+/* Figures */
+figure { margin: 0; display: flex; flex-direction: column; gap: 10px; }
+.panel { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 28px; overflow-x: auto; }
+figcaption { font-size: 13px; color: var(--muted); max-width: 70ch; }
+.legend { display: flex; flex-wrap: wrap; gap: 6px 18px; font-size: 13px; color: var(--muted); }
+.legend span { display: inline-flex; align-items: center; gap: 7px; font-family: var(--mono); }
+.dot { width: 10px; height: 10px; border-radius: 2px; display: inline-block; }
+
+/* Annotated screenshot */
+.shot { position: relative; overflow: hidden; background: #F8F8EE; border: 1px solid var(--line); }
+.shot img { display: block; width: 100%; height: auto; }
+.band { position: absolute; }
+.b-section { background: rgba(217, 45, 32, .14); outline: 1px dashed var(--c-section); outline-offset: -1px; }
+.b-page { background: rgba(21, 112, 239, .22); outline: 1px dashed var(--c-page); outline-offset: -1px; }
+.b-gap { background: rgba(122, 90, 248, .18); outline: 1px dashed var(--c-gap); outline-offset: -1px; }
+.b-space { background: rgba(7, 148, 85, .22); outline: 1px dashed var(--c-space); outline-offset: -1px; }
+.pill { position: absolute; transform: translate(-50%, -50%); font: 500 11px/1 var(--mono); color: #fff; padding: 4px 7px; border-radius: 4px; white-space: nowrap; }
+.p-section { background: var(--c-section); }
+.p-page { background: var(--c-page); }
+.p-gap { background: var(--c-gap); }
+.p-space { background: var(--c-space); }
+.p-dark { background: var(--text); }
+.rule { position: absolute; height: 9px; border-left: 1px solid var(--text); border-right: 1px solid var(--text); }
+.rule::before { content: ""; position: absolute; left: 0; right: 0; top: 4px; border-top: 1px solid var(--text); }
+
+.two { display: grid; grid-template-columns: minmax(280px, 460px) 1fr; gap: 28px; align-items: start; }
+@media (max-width: 760px) { .two { grid-template-columns: 1fr; } }
+.keylist { display: flex; flex-direction: column; gap: 14px; margin: 0; padding: 0; list-style: none; font-size: 14px; color: var(--muted); }
+.keylist li { display: grid; grid-template-columns: 12px 1fr; gap: 10px; align-items: baseline; }
+.keylist b { color: var(--text); font-weight: 600; }
+
+/* Tables */
+.scroll { overflow-x: auto; }
+table { border-collapse: collapse; width: 100%; font-size: 14px; font-variant-numeric: tabular-nums; }
+th, td { text-align: left; padding: 10px 16px 10px 0; border-bottom: 1px solid var(--line); vertical-align: top; }
+th { font-size: 12px; font-weight: 500; color: var(--muted); white-space: nowrap; }
+td { color: var(--muted); }
+td:first-child { color: var(--text); }
+td code { white-space: nowrap; }
+td.num, th.num { text-align: right; }
+td:has(> .chip) { white-space: nowrap; }
+.chip { display: inline-block; width: 28px; height: 16px; border: 1px solid var(--line); border-radius: 3px; vertical-align: -3px; margin-right: 6px; }
+
+.note { border: 1px solid var(--line); border-left: 3px solid var(--text); border-radius: 0 8px 8px 0; padding: 16px 20px; display: flex; flex-direction: column; gap: 6px; }
+
+/* Numbered rows: decisions and questions */
+.rows { display: flex; flex-direction: column; }
+.row { display: grid; grid-template-columns: 44px 1fr; gap: 2px 8px; padding: 14px 0; border-bottom: 1px solid var(--line); }
+.row .n { font: 500 13px/1.7 var(--mono); color: var(--muted); }
+.row h4 { font-size: 15px; }
+.row p { grid-column: 2; font-size: 14px; }
+.rows.q .n { color: var(--c-section); }
+
+/* Fluid bars */
+.bars { display: grid; grid-template-columns: max-content 1fr; gap: 10px 20px; align-items: center; }
+.bars .mono { font-size: 12.5px; color: var(--text); }
+.barpair { display: flex; flex-direction: column; gap: 3px; min-width: 210px; }
+.bar { height: 10px; display: flex; align-items: center; }
+.bar i { display: block; height: 100%; border-radius: 2px; }
+.bar.desk i { background: var(--text); }
+.bar.mob i { background: #A4A7AE; }
+.bar span { font: 500 11.5px/1 var(--mono); padding-left: 8px; color: var(--muted); }
+
+/* Primitive scale */
+.scale { columns: 2 340px; column-gap: 48px; }
+.srow { display: grid; grid-template-columns: 104px 72px 1fr; align-items: center; gap: 8px; padding: 4px 0; break-inside: avoid; }
+.srow code { justify-self: start; font-size: 12px; }
+.sbar { display: flex; align-items: center; gap: 8px; }
+.sbar i { display: block; height: 10px; background: var(--c-space); border-radius: 2px; }
+.sbar b { font: 500 11.5px/1 var(--mono); color: var(--muted); }
+
+/* Name anatomy */
+.anatomy { display: flex; flex-wrap: wrap; gap: 4px; }
+.part { display: flex; flex-direction: column; gap: 6px; }
+.part .tok { font: 500 clamp(14px, 2.4vw, 19px)/1 var(--mono); padding: 11px 12px; background: #fff; border: 1px solid var(--line); border-radius: 6px; }
+.part.req .tok { background: var(--text); border-color: var(--text); color: #fff; }
+.part .lab { font-size: 12px; color: var(--muted); padding-left: 2px; }
+
+/* Theme pair (brand colors on purpose) */
+.pair { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; }
+.theme { padding: 20px; display: flex; flex-direction: column; gap: 12px; }
+.theme .tname, .theme small { font: 500 11px/1.5 var(--mono); }
+.theme .surf { padding: 18px; display: flex; flex-direction: column; gap: 10px; }
+.theme .rw { display: flex; flex-wrap: wrap; gap: 8px; }
+.theme .btn { font: 600 13px/1 var(--body); height: 40px; padding: 0 14px; display: inline-flex; align-items: center; }
+.t-light { background: #F8F8EE; color: #2C2A14; }
+.t-light .surf { background: #EEEEDF; }
+.t-light .btn.p, .t-dark .btn.p { background: #D34E2F; color: #F8F8EE; }
+.t-light .btn.s { background: #F8F8EE; color: #2C2A14; }
+.t-dark { background: #2C2A14; color: #F8F8EE; }
+.t-dark .surf { background: #484734; }
+.t-dark .btn.s { background: #2C2A14; color: #F8F8EE; }
+
+/* Controls at real size */
+.controls { display: flex; flex-direction: column; gap: 14px; }
+.crow { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
+.crow .cl { width: 176px; font: 500 12px/1.4 var(--mono); color: var(--muted); }
+.ctl { display: inline-flex; align-items: center; justify-content: center; font: 600 14px/1 var(--body); }
+.ctl.btn { background: #D34E2F; color: #F8F8EE; padding: 0 16px; }
+.ctl.inp { background: #EEEEDF; padding: 0 14px; width: 180px; justify-content: flex-start; color: rgba(44,42,20,.7); font-weight: 400; }
+.ctl.ico { background: #484734; color: #F8F8EE; }
+
+svg text { font-family: var(--body); }
+svg .m { font-family: var(--mono); font-size: 12px; fill: var(--text); }
+svg .h { font-size: 11px; font-weight: 600; letter-spacing: .06em; fill: var(--muted); }
+svg .cap { font-size: 12px; fill: var(--muted); }
+
+footer { font-size: 13px; color: var(--muted); border-top: 1px solid var(--line); padding-top: 20px; }
+</style>
+</head>
+<body>
+<main>
+
+<header class="hero">
+  <div class="crumbs"><span>Foundations → Tokens</span><span>Let's Botanize · Design system</span></div>
+  <div class="hero-text">
+    <h1>Token decisions</h1>
+    <p>How the tokens are named and what each group is for. Decisions are numbered (D1 to D19) so you can refer to them.</p>
+  </div>
+</header>
+
+<div class="ask">
+  <h3>What we need from development</h3>
+  <p>We want to confirm we are on the right track. There are nine questions at the end (Q1 to Q9).</p>
+  <nav class="toc" aria-label="Contents">
+    <a href="#spacing">Spacing</a>
+    <a href="#fill">Color and fill</a>
+    <a href="#type">Typography</a>
+    <a href="#rules">Usage rules</a>
+    <a href="#deliverable">Deliverable</a>
+    <a href="#questions">Questions</a>
+  </nav>
+</div>
+
+<!-- SPACING -->
+<section id="spacing">
+  <h2>Spacing</h2>
+  <figure>
+    <div class="legend" aria-hidden="true">
+      <span><i class="dot" style="background:var(--c-section)"></i>space-section-*</span>
+      <span><i class="dot" style="background:var(--c-page)"></i>space-page-*</span>
+      <span><i class="dot" style="background:var(--c-gap)"></i>space-gap-*</span>
+      <span><i class="dot" style="background:var(--c-space)"></i>space-{scale}</span>
+    </div>
+    <div class="panel">
+      <div class="shot" style="aspect-ratio:1440/1014; min-width:720px" role="img" aria-label="A real section with its measurements. Top and bottom, 140 pixels of space-section-xl. On the sides, 24 pixels of space-page-md. Between the header and the row of cards, 64 pixels of space-gap-xl. The content is 1392 pixels wide, size-container-xl.">
+        <img src="section-resources.png" alt="">
+        <div class="band b-section" style="left:0;top:0;width:100%;height:13.807%"></div>
+        <div class="band b-section" style="left:0;top:86.193%;width:100%;height:13.807%"></div>
+        <div class="band b-page" style="left:0;top:13.807%;width:1.667%;height:72.386%"></div>
+        <div class="band b-page" style="left:98.333%;top:13.807%;width:1.667%;height:72.386%"></div>
+        <div class="band b-gap" style="left:1.667%;top:21.893%;width:96.667%;height:6.312%"></div>
+        <span class="pill p-section" style="left:50%;top:6.9%">space-section-xl · 140</span>
+        <span class="pill p-section" style="left:50%;top:91%">space-section-xl · 140</span>
+        <span class="pill p-page" style="left:8.2%;top:50%">space-page-md · 24</span>
+        <span class="pill p-page" style="left:91.8%;top:50%">space-page-md · 24</span>
+        <span class="pill p-gap" style="left:50%;top:25.05%">space-gap-xl · 64</span>
+        <div class="rule" style="left:1.667%;width:96.667%;top:96.6%"></div>
+        <span class="pill p-dark" style="left:50%;top:97.3%">size-container-xl · 1392</span>
+      </div>
+    </div>
+    <figcaption>The <code>Resources – Text and Cards</code> section from the library, on desktop (1440px). Measurements read from the variables bound in Figma. The card images are the library placeholder.</figcaption>
+  </figure>
+
+  <div class="scroll">
+  <table>
+    <thead><tr><th>Where the space is</th><th>Token</th><th>Tailwind</th><th>In this section</th><th>On mobile</th></tr></thead>
+    <tbody>
+      <tr><td>Section padding, top and bottom</td><td><code>space-section-{size}</code></td><td><code>py-section-xl</code></td><td>140</td><td>Drops to 72</td></tr>
+      <tr><td>Container padding, on the sides of the section</td><td><code>space-page-{size}</code></td><td><code>px-page-md</code></td><td>24</td><td>Drops to 16</td></tr>
+      <tr><td>Between blocks of the section: header and content</td><td><code>space-gap-{size}</code></td><td><code>gap-gap-xl</code></td><td>64</td><td>Drops to 48</td></tr>
+      <tr><td>Inside a component, in any direction</td><td><code>space-{scale}</code></td><td><code>p-6</code> <code>px-5</code> <code>gap-4</code></td><td>See below</td><td>Does not change</td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <div class="block">
+    <h3>The fixed scale follows the Tailwind convention</h3>
+    <p>Space inside components uses the Tailwind convention. Each step is named with a number, and that number times 4 is the value in pixels. So <code>space-6</code> is 24px and the class you write is <code>p-6</code>.</p>
+    <p>The difference from Tailwind is that the scale is closed. Only the 20 steps the design uses exist, so <code>p-7</code> or <code>p-13</code> do not compile. The Figma variable has the same name as the token: <code>space/6</code>.</p>
+  </div>
+
+  <figure>
+    <div class="panel">
+      <div class="scale" role="img" aria-label="The 20 steps of the scale, from space-0 (0 pixels) to space-40 (160 pixels), with their Tailwind class."><div class="srow"><code>space-0</code><code>p-0</code><span class="sbar"><i style="width:0px"></i><b>0</b></span></div><div class="srow"><code>space-0-5</code><code>p-0-5</code><span class="sbar"><i style="width:2px"></i><b>2</b></span></div><div class="srow"><code>space-1</code><code>p-1</code><span class="sbar"><i style="width:4px"></i><b>4</b></span></div><div class="srow"><code>space-1-5</code><code>p-1-5</code><span class="sbar"><i style="width:6px"></i><b>6</b></span></div><div class="srow"><code>space-2</code><code>p-2</code><span class="sbar"><i style="width:8px"></i><b>8</b></span></div><div class="srow"><code>space-3</code><code>p-3</code><span class="sbar"><i style="width:12px"></i><b>12</b></span></div><div class="srow"><code>space-4</code><code>p-4</code><span class="sbar"><i style="width:16px"></i><b>16</b></span></div><div class="srow"><code>space-5</code><code>p-5</code><span class="sbar"><i style="width:20px"></i><b>20</b></span></div><div class="srow"><code>space-6</code><code>p-6</code><span class="sbar"><i style="width:24px"></i><b>24</b></span></div><div class="srow"><code>space-8</code><code>p-8</code><span class="sbar"><i style="width:32px"></i><b>32</b></span></div><div class="srow"><code>space-10</code><code>p-10</code><span class="sbar"><i style="width:40px"></i><b>40</b></span></div><div class="srow"><code>space-12</code><code>p-12</code><span class="sbar"><i style="width:48px"></i><b>48</b></span></div><div class="srow"><code>space-14</code><code>p-14</code><span class="sbar"><i style="width:56px"></i><b>56</b></span></div><div class="srow"><code>space-16</code><code>p-16</code><span class="sbar"><i style="width:64px"></i><b>64</b></span></div><div class="srow"><code>space-18</code><code>p-18</code><span class="sbar"><i style="width:72px"></i><b>72</b></span></div><div class="srow"><code>space-20</code><code>p-20</code><span class="sbar"><i style="width:80px"></i><b>80</b></span></div><div class="srow"><code>space-24</code><code>p-24</code><span class="sbar"><i style="width:96px"></i><b>96</b></span></div><div class="srow"><code>space-32</code><code>p-32</code><span class="sbar"><i style="width:128px"></i><b>128</b></span></div><div class="srow"><code>space-35</code><code>p-35</code><span class="sbar"><i style="width:140px"></i><b>140</b></span></div><div class="srow"><code>space-40</code><code>p-40</code><span class="sbar"><i style="width:160px"></i><b>160</b></span></div></div>
+    </div>
+    <figcaption>Token, example class with <code>p-</code> and value in pixels. Bars at real size. The two half steps are written with a hyphen, <code>space-0-5</code> and <code>space-1-5</code>.</figcaption>
+  </figure>
+
+  <div class="block">
+    <h3>The scale inside a component</h3>
+    <p>A close-up of the first card in the same section. Everything in green is the primitive scale and measures the same on every screen. The blue on the left is the container padding, which belongs to the section and not to the card.</p>
+  </div>
+
+  <figure>
+    <div class="panel">
+      <div class="two">
+        <div class="shot" style="aspect-ratio:540/620" role="img" aria-label="Close-up of a card. Top padding of 32, space-8. The content has 24 top and bottom, space-6, and 20 on the sides, space-5. There are 16 between cards, space-4.">
+          <img src="section-resources.png" alt="" style="position:absolute;left:0;top:-43.548%;width:266.667%;max-width:none">
+          <div class="band b-page" style="left:0;top:0;width:4.444%;height:100%"></div>
+          <div class="band b-space" style="left:4.444%;top:2.581%;width:83.889%;height:5.161%"></div>
+          <div class="band b-space" style="left:4.444%;top:69.355%;width:83.889%;height:3.871%"></div>
+          <div class="band b-space" style="left:4.444%;top:93.548%;width:83.889%;height:3.871%"></div>
+          <div class="band b-space" style="left:4.444%;top:73.226%;width:3.704%;height:20.322%"></div>
+          <div class="band b-space" style="left:84.63%;top:73.226%;width:3.704%;height:20.322%"></div>
+          <div class="band b-space" style="left:88.333%;top:2.581%;width:2.963%;height:94.839%"></div>
+          <span class="pill p-space" style="left:46%;top:5.16%">space-8 · 32</span>
+          <span class="pill p-space" style="left:46%;top:71.3%">space-6 · 24</span>
+          <span class="pill p-space" style="left:46%;top:95.5%">space-6 · 24</span>
+          <span class="pill p-space" style="left:20%;top:79%">space-5 · 20</span>
+          <span class="pill p-space" style="left:73%;top:79%">space-5 · 20</span>
+          <span class="pill p-space" style="left:86%;top:40%">space-4 · 16</span>
+          <span class="pill p-page" style="left:1%;top:28%;transform:translate(0,-50%)">space-page-md</span>
+        </div>
+        <ul class="keylist">
+          <li><i class="dot" style="background:var(--c-space)"></i><span><b>Card padding.</b> 32 on top (<code>pt-8</code>). The text block has 24 top and bottom (<code>py-6</code>) and 20 on the sides (<code>px-5</code>).</span></li>
+          <li><i class="dot" style="background:var(--c-space)"></i><span><b>Between cards.</b> 16 (<code>gap-4</code>). The section sets it, but it is a fixed value from the scale.</span></li>
+          <li><i class="dot" style="background:var(--c-space)"></i><span><b>Button.</b> 12 top and bottom, 20 on the sides (<code>py-3 px-5</code>) and 8 between text and icon (<code>gap-2</code>).</span></li>
+          <li><i class="dot" style="background:var(--c-page)"></i><span><b>Container padding.</b> The 24 on the left are <code>px-page-md</code>, from the section. Other systems call it "container padding".</span></li>
+        </ul>
+      </div>
+    </div>
+  </figure>
+
+  <div class="note">
+    <h3>Does all horizontal padding use page? No</h3>
+    <p><code>space-page-*</code> is used once per section, to keep the content away from the edge of the screen. It works together with <code>size-container-xl</code>, which sets the maximum width. The horizontal padding of a button, a card or an input uses the scale: <code>px-4</code>, <code>px-5</code>, <code>px-6</code>.</p>
+  </div>
+
+  <div class="block">
+    <h3>Fluid values</h3>
+    <p>The section, page and gap tokens shrink with the screen. Each one is a <code>clamp()</code> between its mobile value at 375px and its desktop value at 1440px, so you write a single class.</p>
+  </div>
+  <figure>
+    <div class="panel">
+      <svg viewBox="0 0 960 350" width="100%" style="min-width:820px;display:block" role="img" aria-label="Value of each fluid token by screen width, in pixels. space-section-xs from 16 to 24; space-section-sm from 32 to 48; space-section-md from 40 to 64; space-section-lg from 56 to 96; space-section-xl from 72 to 140; space-section-2xl from 96 to 160; space-gap-xs from 16 to 16; space-gap-sm from 24 to 32; space-gap-md from 32 to 48; space-gap-lg from 40 to 56; space-gap-xl from 48 to 64; space-gap-2xl from 56 to 96; space-page-sm from 12 to 12; space-page-md from 16 to 24.">
+        <text class="m" x="40" y="22" style="font-weight:500">space-section-*</text>
+        <path d="M40 300 H270" stroke="#D5D7DA"/>
+        <path d="M70 40 V300" stroke="#D5D7DA" stroke-dasharray="3 4"/>
+        <text class="cap" x="70" y="318" text-anchor="middle">375</text>
+        <path d="M240 40 V300" stroke="#D5D7DA" stroke-dasharray="3 4"/>
+        <text class="cap" x="240" y="318" text-anchor="middle">1440</text>
+        <path d="M40 276.0 H70 L240 264.0 H270" fill="none" stroke="#181D27" stroke-width="2" stroke-linejoin="round"><title>space-section-xs: 16px on mobile, 24px on desktop</title></path>
+        <circle cx="70" cy="276.0" r="3" fill="#181D27"/><circle cx="240" cy="264.0" r="3" fill="#181D27"/>
+        <text class="m" x="34" y="280.0" text-anchor="end" style="fill:#535862">16</text>
+        <text class="m" x="276" y="268.0">xs · 24</text>
+        <path d="M40 252.0 H70 L240 228.0 H270" fill="none" stroke="#181D27" stroke-width="2" stroke-linejoin="round"><title>space-section-sm: 32px on mobile, 48px on desktop</title></path>
+        <circle cx="70" cy="252.0" r="3" fill="#181D27"/><circle cx="240" cy="228.0" r="3" fill="#181D27"/>
+        <text class="m" x="34" y="256.0" text-anchor="end" style="fill:#535862">32</text>
+        <text class="m" x="276" y="232.0">sm · 48</text>
+        <path d="M40 240.0 H70 L240 204.0 H270" fill="none" stroke="#181D27" stroke-width="2" stroke-linejoin="round"><title>space-section-md: 40px on mobile, 64px on desktop</title></path>
+        <circle cx="70" cy="240.0" r="3" fill="#181D27"/><circle cx="240" cy="204.0" r="3" fill="#181D27"/>
+        <text class="m" x="34" y="243.0" text-anchor="end" style="fill:#535862">40</text>
+        <text class="m" x="276" y="208.0">md · 64</text>
+        <path d="M40 216.0 H70 L240 156.0 H270" fill="none" stroke="#181D27" stroke-width="2" stroke-linejoin="round"><title>space-section-lg: 56px on mobile, 96px on desktop</title></path>
+        <circle cx="70" cy="216.0" r="3" fill="#181D27"/><circle cx="240" cy="156.0" r="3" fill="#181D27"/>
+        <text class="m" x="34" y="220.0" text-anchor="end" style="fill:#535862">56</text>
+        <text class="m" x="276" y="160.0">lg · 96</text>
+        <path d="M40 192.0 H70 L240 90.0 H270" fill="none" stroke="#181D27" stroke-width="2" stroke-linejoin="round"><title>space-section-xl: 72px on mobile, 140px on desktop</title></path>
+        <circle cx="70" cy="192.0" r="3" fill="#181D27"/><circle cx="240" cy="90.0" r="3" fill="#181D27"/>
+        <text class="m" x="34" y="196.0" text-anchor="end" style="fill:#535862">72</text>
+        <text class="m" x="276" y="94.0">xl · 140</text>
+        <path d="M40 156.0 H70 L240 60.0 H270" fill="none" stroke="#181D27" stroke-width="2" stroke-linejoin="round"><title>space-section-2xl: 96px on mobile, 160px on desktop</title></path>
+        <circle cx="70" cy="156.0" r="3" fill="#181D27"/><circle cx="240" cy="60.0" r="3" fill="#181D27"/>
+        <text class="m" x="34" y="160.0" text-anchor="end" style="fill:#535862">96</text>
+        <text class="m" x="276" y="64.0">2xl · 160</text>
+        <text class="m" x="355" y="22" style="font-weight:500">space-gap-*</text>
+        <path d="M355 300 H585" stroke="#D5D7DA"/>
+        <path d="M385 40 V300" stroke="#D5D7DA" stroke-dasharray="3 4"/>
+        <text class="cap" x="385" y="318" text-anchor="middle">375</text>
+        <path d="M555 40 V300" stroke="#D5D7DA" stroke-dasharray="3 4"/>
+        <text class="cap" x="555" y="318" text-anchor="middle">1440</text>
+        <path d="M355 276.0 H385 L555 276.0 H585" fill="none" stroke="#181D27" stroke-width="2" stroke-linejoin="round"><title>space-gap-xs: 16px on mobile, 16px on desktop</title></path>
+        <circle cx="385" cy="276.0" r="3" fill="#181D27"/><circle cx="555" cy="276.0" r="3" fill="#181D27"/>
+        <text class="m" x="349" y="280.0" text-anchor="end" style="fill:#535862">16</text>
+        <text class="m" x="591" y="280.0">xs · 16</text>
+        <path d="M355 264.0 H385 L555 252.0 H585" fill="none" stroke="#181D27" stroke-width="2" stroke-linejoin="round"><title>space-gap-sm: 24px on mobile, 32px on desktop</title></path>
+        <circle cx="385" cy="264.0" r="3" fill="#181D27"/><circle cx="555" cy="252.0" r="3" fill="#181D27"/>
+        <text class="m" x="349" y="267.0" text-anchor="end" style="fill:#535862">24</text>
+        <text class="m" x="591" y="256.0">sm · 32</text>
+        <path d="M355 252.0 H385 L555 228.0 H585" fill="none" stroke="#181D27" stroke-width="2" stroke-linejoin="round"><title>space-gap-md: 32px on mobile, 48px on desktop</title></path>
+        <circle cx="385" cy="252.0" r="3" fill="#181D27"/><circle cx="555" cy="228.0" r="3" fill="#181D27"/>
+        <text class="m" x="349" y="254.0" text-anchor="end" style="fill:#535862">32</text>
+        <text class="m" x="591" y="232.0">md · 48</text>
+        <path d="M355 240.0 H385 L555 216.0 H585" fill="none" stroke="#181D27" stroke-width="2" stroke-linejoin="round"><title>space-gap-lg: 40px on mobile, 56px on desktop</title></path>
+        <circle cx="385" cy="240.0" r="3" fill="#181D27"/><circle cx="555" cy="216.0" r="3" fill="#181D27"/>
+        <text class="m" x="349" y="241.0" text-anchor="end" style="fill:#535862">40</text>
+        <text class="m" x="591" y="219.0">lg · 56</text>
+        <path d="M355 228.0 H385 L555 204.0 H585" fill="none" stroke="#181D27" stroke-width="2" stroke-linejoin="round"><title>space-gap-xl: 48px on mobile, 64px on desktop</title></path>
+        <circle cx="385" cy="228.0" r="3" fill="#181D27"/><circle cx="555" cy="204.0" r="3" fill="#181D27"/>
+        <text class="m" x="349" y="228.0" text-anchor="end" style="fill:#535862">48</text>
+        <text class="m" x="591" y="206.0">xl · 64</text>
+        <path d="M355 216.0 H385 L555 156.0 H585" fill="none" stroke="#181D27" stroke-width="2" stroke-linejoin="round"><title>space-gap-2xl: 56px on mobile, 96px on desktop</title></path>
+        <circle cx="385" cy="216.0" r="3" fill="#181D27"/><circle cx="555" cy="156.0" r="3" fill="#181D27"/>
+        <text class="m" x="349" y="215.0" text-anchor="end" style="fill:#535862">56</text>
+        <text class="m" x="591" y="160.0">2xl · 96</text>
+        <text class="m" x="670" y="22" style="font-weight:500">space-page-*</text>
+        <path d="M670 300 H900" stroke="#D5D7DA"/>
+        <path d="M700 40 V300" stroke="#D5D7DA" stroke-dasharray="3 4"/>
+        <text class="cap" x="700" y="318" text-anchor="middle">375</text>
+        <path d="M870 40 V300" stroke="#D5D7DA" stroke-dasharray="3 4"/>
+        <text class="cap" x="870" y="318" text-anchor="middle">1440</text>
+        <path d="M670 282.0 H700 L870 282.0 H900" fill="none" stroke="#181D27" stroke-width="2" stroke-linejoin="round"><title>space-page-sm: 12px on mobile, 12px on desktop</title></path>
+        <circle cx="700" cy="282.0" r="3" fill="#181D27"/><circle cx="870" cy="282.0" r="3" fill="#181D27"/>
+        <text class="m" x="664" y="286.0" text-anchor="end" style="fill:#535862">12</text>
+        <text class="m" x="906" y="286.0">sm · 12</text>
+        <path d="M670 276.0 H700 L870 264.0 H900" fill="none" stroke="#181D27" stroke-width="2" stroke-linejoin="round"><title>space-page-md: 16px on mobile, 24px on desktop</title></path>
+        <circle cx="700" cy="276.0" r="3" fill="#181D27"/><circle cx="870" cy="264.0" r="3" fill="#181D27"/>
+        <text class="m" x="664" y="273.0" text-anchor="end" style="fill:#535862">16</text>
+        <text class="m" x="906" y="268.0">md · 24</text>
+        <text class="cap" x="40" y="340">Screen width in px. Below 375 and above 1440 the value does not change.</text>
+      </svg>
+    </div>
+    <figcaption>Each line is a token: its mobile value on the left, its name and desktop value on the right. Between 375 and 1440 the value grows continuously. The mobile values are a proposal: there are no mobile page designs yet.</figcaption>
+  </figure>
+
+  <div class="rows">
+    <div class="row"><span class="n">D1</span><h4>The spacing scale follows the Tailwind convention</h4><p>Number × 4 = px, with the same step names as Tailwind. The class matches the token and the Figma variable. The output is in <code>rem</code>.</p></div>
+    <div class="row"><span class="n">D2</span><h4>The scale is closed: 20 steps, from 0 to 160</h4><p>Tailwind's default values are switched off. A value that is not in the scale does not compile, so the code stays close to the design.</p></div>
+    <div class="row"><span class="n">D3</span><h4>Components are fixed, layout is fluid</h4><p>A button or a card measures the same on every screen and uses the scale. What shrinks is the space around them: section, page and gap. That is why <code>space-section-*</code>, <code>space-page-*</code> and <code>space-gap-*</code> are never used inside a component.</p></div>
+    <div class="row"><span class="n">D4</span><h4>One fluid token, not one per breakpoint</h4><p>You write <code>py-section-xl</code> once and the value drops from 140 to 72 by itself. Picking a different token per breakpoint (<code>py-section-md lg:py-section-xl</code>) is only for when the layout structure changes.</p></div>
+    <div class="row"><span class="n">D5</span><h4>Off-scale values are rounded</h4><p>The design has a few stray values, such as 5, 14, 36 or 92. No tokens are created for them: they are built with the nearest step (4, 16, 32, 96). The list is in <code>docs/tokens.md</code>.</p></div>
+  </div>
+</section>
+
+<!-- FILL -->
+<section id="fill">
+  <h2>Color and fill</h2>
+  <div class="block">
+    <h3>One token applies to many components</h3>
+    <p>There are no per-component tokens. A semantic color describes a use, and every component with that use shares the same token. The Rust fill of the primary button is the same token that marks the selected tab or the current page.</p>
+  </div>
+
+  <figure>
+    <div class="panel">
+      <svg viewBox="0 0 960 330" width="100%" style="min-width:760px;display:block" role="img" aria-label="Diagram. The primitive color-rust-500 feeds the semantic color-fill-brand-bold, and that single token is applied to the primary button, the selected tab, the current page in the pagination and the checked checkbox.">
+        <text class="h" x="20" y="24">PRIMITIVE</text>
+        <text class="h" x="250" y="24">SEMANTIC</text>
+        <text class="h" x="600" y="24">COMPONENTS</text>
+
+        <rect x="20" y="143" width="170" height="44" rx="6" fill="#fff" stroke="#D5D7DA"/>
+        <rect x="32" y="156" width="18" height="18" rx="3" fill="#D34E2F"/>
+        <text class="m" x="60" y="169">color-rust-500</text>
+
+        <path d="M190 165 H250" fill="none" stroke="#A4A7AE" stroke-dasharray="4 4"/>
+
+        <rect x="250" y="143" width="232" height="44" rx="6" fill="#fff" stroke="#181D27"/>
+        <rect x="262" y="156" width="18" height="18" rx="3" fill="#D34E2F"/>
+        <text class="m" x="290" y="169">color-fill-brand-bold</text>
+
+        <g fill="none" stroke="#A4A7AE" stroke-dasharray="4 4">
+          <path d="M482 165 C540 165 540 72 590 72"/>
+          <path d="M482 165 C540 165 540 138 590 138"/>
+          <path d="M482 165 C540 165 540 206 590 206"/>
+          <path d="M482 165 C540 165 540 272 590 272"/>
+        </g>
+
+        <!-- Button -->
+        <rect x="600" y="52" width="150" height="40" fill="#D34E2F"/>
+        <text x="620" y="77" font-size="14" font-weight="600" fill="#F8F8EE">Button label →</text>
+        <text class="cap" x="800" y="77">Button, primary</text>
+
+        <!-- Tabs -->
+        <rect x="600" y="120" width="52" height="36" fill="#D34E2F"/>
+        <text x="626" y="143" font-size="13" font-weight="600" fill="#F8F8EE" text-anchor="middle">All</text>
+        <rect x="656" y="120" width="64" height="36" fill="#EEEEDF"/>
+        <text x="688" y="143" font-size="13" font-weight="600" fill="#2C2A14" text-anchor="middle">Video</text>
+        <rect x="724" y="120" width="64" height="36" fill="#EEEEDF"/>
+        <text x="756" y="143" font-size="13" font-weight="600" fill="#2C2A14" text-anchor="middle">Photo</text>
+        <text class="cap" x="800" y="143">Tabs, selected</text>
+
+        <!-- Pagination -->
+        <rect x="600" y="186" width="40" height="40" fill="#D34E2F"/>
+        <text x="620" y="211" font-size="14" font-weight="600" fill="#F8F8EE" text-anchor="middle">1</text>
+        <rect x="644" y="186" width="40" height="40" fill="#EEEEDF"/>
+        <text x="664" y="211" font-size="14" font-weight="600" fill="#2C2A14" text-anchor="middle">2</text>
+        <rect x="688" y="186" width="40" height="40" fill="#EEEEDF"/>
+        <text x="708" y="211" font-size="14" font-weight="600" fill="#2C2A14" text-anchor="middle">3</text>
+        <text class="cap" x="800" y="211">Pagination, current page</text>
+
+        <!-- Checkbox -->
+        <rect x="600" y="262" width="20" height="20" fill="#D34E2F"/>
+        <path d="M605 272 l4 4 l7 -8" fill="none" stroke="#F8F8EE" stroke-width="2"/>
+        <text x="630" y="277" font-size="14" fill="#2C2A14">Video</text>
+        <text class="cap" x="800" y="277">Checkbox, checked</text>
+      </svg>
+    </div>
+    <figcaption>Components are drawn as a sketch. Changing the value of <code>color-fill-brand-bold</code> changes all four at once.</figcaption>
+  </figure>
+
+  <div class="block">
+    <h3>Before and now</h3>
+    <p>In earlier projects each component had its own tokens, grouped by component and variant. Here that layer does not exist: the component uses the semantic token directly.</p>
+  </div>
+  <figure>
+    <div class="panel">
+      <svg viewBox="0 0 960 578" width="100%" style="min-width:860px;display:block" role="img" aria-label="Before and now. Before, each Button variant had its own set of tokens: Surface Default, Surface Hover and Content for Primary, and another three for Secondary. Now there are three semantic tokens, color-fill-brand-bold, its hover and color-text-inverse, shared by the primary button, the selected tab and the current page.">
+        <text class="h" x="20" y="22">BEFORE · ONE SET OF TOKENS PER COMPONENT AND VARIANT</text>
+        <rect x="20" y="40" width="158" height="36" rx="6" fill="#fff" stroke="#D5D7DA"/><rect x="30" y="50" width="16" height="16" rx="3" fill="#D34E2F" stroke="#D5D7DA"/><text class="m" x="54" y="62">color-rust-500</text>
+        <path d="M178 58 H222" fill="none" stroke="#A4A7AE" stroke-dasharray="4 4"/>
+        <rect x="222" y="40" width="372" height="36" rx="6" fill="#fff" stroke="#D5D7DA"/><rect x="232" y="50" width="16" height="16" rx="3" fill="#D34E2F" stroke="#D5D7DA"/><text class="m" x="256" y="62">Button / General / Primary / Surface Default</text>
+        <path d="M594 58 H624" fill="none" stroke="#A4A7AE" stroke-dasharray="4 4"/>
+        <rect x="20" y="86" width="158" height="36" rx="6" fill="#fff" stroke="#D5D7DA"/><rect x="30" y="96" width="16" height="16" rx="3" fill="#AD3112" stroke="#D5D7DA"/><text class="m" x="54" y="108">color-rust-600</text>
+        <path d="M178 104 H222" fill="none" stroke="#A4A7AE" stroke-dasharray="4 4"/>
+        <rect x="222" y="86" width="372" height="36" rx="6" fill="#fff" stroke="#D5D7DA"/><rect x="232" y="96" width="16" height="16" rx="3" fill="#AD3112" stroke="#D5D7DA"/><text class="m" x="256" y="108">Button / General / Primary / Surface Hover</text>
+        <path d="M594 104 H624" fill="none" stroke="#A4A7AE" stroke-dasharray="4 4"/>
+        <rect x="20" y="132" width="158" height="36" rx="6" fill="#fff" stroke="#D5D7DA"/><rect x="30" y="142" width="16" height="16" rx="3" fill="#F8F8EE" stroke="#D5D7DA"/><text class="m" x="54" y="154">color-olive-50</text>
+        <path d="M178 150 H222" fill="none" stroke="#A4A7AE" stroke-dasharray="4 4"/>
+        <rect x="222" y="132" width="372" height="36" rx="6" fill="#fff" stroke="#D5D7DA"/><rect x="232" y="142" width="16" height="16" rx="3" fill="#F8F8EE" stroke="#D5D7DA"/><text class="m" x="256" y="154">Button / General / Primary / Content</text>
+        <path d="M594 150 H624" fill="none" stroke="#A4A7AE" stroke-dasharray="4 4"/>
+        <path d="M624 58 V150 M624 104.0 H664" fill="none" stroke="#A4A7AE" stroke-dasharray="4 4"/>
+        <rect x="672" y="84.0" width="150" height="40" fill="#D34E2F"/><text x="692" y="109.0" font-size="14" font-weight="600" fill="#F8F8EE">Button label →</text>
+        <text class="cap" x="836" y="108.0">Primary Button only</text>
+        <rect x="20" y="196" width="158" height="36" rx="6" fill="#fff" stroke="#D5D7DA"/><rect x="30" y="206" width="16" height="16" rx="3" fill="#EEEEDF" stroke="#D5D7DA"/><text class="m" x="54" y="218">color-olive-100</text>
+        <path d="M178 214 H222" fill="none" stroke="#A4A7AE" stroke-dasharray="4 4"/>
+        <rect x="222" y="196" width="372" height="36" rx="6" fill="#fff" stroke="#D5D7DA"/><rect x="232" y="206" width="16" height="16" rx="3" fill="#EEEEDF" stroke="#D5D7DA"/><text class="m" x="256" y="218">Button / General / Secondary / Surface Default</text>
+        <path d="M594 214 H624" fill="none" stroke="#A4A7AE" stroke-dasharray="4 4"/>
+        <rect x="20" y="242" width="158" height="36" rx="6" fill="#fff" stroke="#D5D7DA"/><rect x="30" y="252" width="16" height="16" rx="3" fill="#DEDFCE" stroke="#D5D7DA"/><text class="m" x="54" y="264">color-olive-200</text>
+        <path d="M178 260 H222" fill="none" stroke="#A4A7AE" stroke-dasharray="4 4"/>
+        <rect x="222" y="242" width="372" height="36" rx="6" fill="#fff" stroke="#D5D7DA"/><rect x="232" y="252" width="16" height="16" rx="3" fill="#DEDFCE" stroke="#D5D7DA"/><text class="m" x="256" y="264">Button / General / Secondary / Surface Hover</text>
+        <path d="M594 260 H624" fill="none" stroke="#A4A7AE" stroke-dasharray="4 4"/>
+        <rect x="20" y="288" width="158" height="36" rx="6" fill="#fff" stroke="#D5D7DA"/><rect x="30" y="298" width="16" height="16" rx="3" fill="#2C2A14" stroke="#D5D7DA"/><text class="m" x="54" y="310">color-olive-950</text>
+        <path d="M178 306 H222" fill="none" stroke="#A4A7AE" stroke-dasharray="4 4"/>
+        <rect x="222" y="288" width="372" height="36" rx="6" fill="#fff" stroke="#D5D7DA"/><rect x="232" y="298" width="16" height="16" rx="3" fill="#2C2A14" stroke="#D5D7DA"/><text class="m" x="256" y="310">Button / General / Secondary / Content</text>
+        <path d="M594 306 H624" fill="none" stroke="#A4A7AE" stroke-dasharray="4 4"/>
+        <path d="M624 214 V306 M624 260.0 H664" fill="none" stroke="#A4A7AE" stroke-dasharray="4 4"/>
+        <rect x="672" y="240.0" width="150" height="40" fill="#EEEEDF"/><text x="692" y="265.0" font-size="14" font-weight="600" fill="#2C2A14">Button label →</text>
+        <text class="cap" x="836" y="264.0">Secondary Button only</text>
+        <text class="cap" x="222" y="358">And another set like this for every variant and every component: Icon Button, Tabs, Pagination, Checkbox…</text>
+        <path d="M20 386 H940" stroke="#E9EAEB"/>
+        <text class="h" x="20" y="416">NOW · ONE TOKEN PER USE, SHARED</text>
+        <rect x="20" y="434" width="158" height="36" rx="6" fill="#fff" stroke="#D5D7DA"/><rect x="30" y="444" width="16" height="16" rx="3" fill="#D34E2F" stroke="#D5D7DA"/><text class="m" x="54" y="456">color-rust-500</text>
+        <path d="M178 452 H222" fill="none" stroke="#A4A7AE" stroke-dasharray="4 4"/>
+        <rect x="222" y="434" width="372" height="36" rx="6" fill="#fff" stroke="#181D27"/><rect x="232" y="444" width="16" height="16" rx="3" fill="#D34E2F" stroke="#D5D7DA"/><text class="m" x="256" y="456">color-fill-brand-bold</text>
+        <path d="M594 452 H624" fill="none" stroke="#A4A7AE" stroke-dasharray="4 4"/>
+        <rect x="20" y="480" width="158" height="36" rx="6" fill="#fff" stroke="#D5D7DA"/><rect x="30" y="490" width="16" height="16" rx="3" fill="#AD3112" stroke="#D5D7DA"/><text class="m" x="54" y="502">color-rust-600</text>
+        <path d="M178 498 H222" fill="none" stroke="#A4A7AE" stroke-dasharray="4 4"/>
+        <rect x="222" y="480" width="372" height="36" rx="6" fill="#fff" stroke="#181D27"/><rect x="232" y="490" width="16" height="16" rx="3" fill="#AD3112" stroke="#D5D7DA"/><text class="m" x="256" y="502">color-fill-brand-bold-hover</text>
+        <path d="M594 498 H624" fill="none" stroke="#A4A7AE" stroke-dasharray="4 4"/>
+        <rect x="20" y="526" width="158" height="36" rx="6" fill="#fff" stroke="#D5D7DA"/><rect x="30" y="536" width="16" height="16" rx="3" fill="#F8F8EE" stroke="#D5D7DA"/><text class="m" x="54" y="548">color-olive-50</text>
+        <path d="M178 544 H222" fill="none" stroke="#A4A7AE" stroke-dasharray="4 4"/>
+        <rect x="222" y="526" width="372" height="36" rx="6" fill="#fff" stroke="#181D27"/><rect x="232" y="536" width="16" height="16" rx="3" fill="#F8F8EE" stroke="#D5D7DA"/><text class="m" x="256" y="548">color-text-inverse</text>
+        <path d="M594 544 H624" fill="none" stroke="#A4A7AE" stroke-dasharray="4 4"/>
+        <path d="M624 452 V544 M624 452 H664 M624 498 H664 M624 544 H664" fill="none" stroke="#A4A7AE" stroke-dasharray="4 4"/>
+        <rect x="672" y="432" width="150" height="40" fill="#D34E2F"/><text x="692" y="457" font-size="14" font-weight="600" fill="#F8F8EE">Button label →</text><text class="cap" x="836" y="456">Primary Button</text>
+        <rect x="672" y="480" width="46" height="36" fill="#D34E2F"/><text x="695" y="503" font-size="13" font-weight="600" fill="#F8F8EE" text-anchor="middle">All</text><rect x="722" y="480" width="60" height="36" fill="#EEEEDF"/><text x="752" y="503" font-size="13" font-weight="600" fill="#2C2A14" text-anchor="middle">Video</text><text class="cap" x="836" y="502">Selected tab</text>
+        <rect x="672" y="526" width="36" height="36" fill="#D34E2F"/><text x="690" y="549" font-size="14" font-weight="600" fill="#F8F8EE" text-anchor="middle">1</text><rect x="712" y="526" width="36" height="36" fill="#EEEEDF"/><text x="730" y="549" font-size="14" font-weight="600" fill="#2C2A14" text-anchor="middle">2</text><text class="cap" x="836" y="548">Current page</text>
+      </svg>
+    </div>
+    <figcaption>Top: the names follow the convention of the earlier system, with the Let's Botanize colors so the two can be compared. Bottom: the real tokens from the library. The "Surface Active" state of the earlier system has no equivalent today.</figcaption>
+  </figure>
+  <div class="scroll">
+  <table>
+    <thead><tr><th></th><th>Per-component token</th><th>Shared semantic token</th></tr></thead>
+    <tbody>
+      <tr><td>How many</td><td>Grows with every component and variant. In the earlier system, Button alone had 56.</td><td>65 colors for the whole site; 12 are <code>fill</code>.</td></tr>
+      <tr><td>New component</td><td>Its tokens have to be created.</td><td>Uses the ones that already exist.</td></tr>
+      <tr><td>Changing only one component</td><td>Direct: you change its token.</td><td>Not possible without affecting the others. If it is needed, a new token is proposed.</td></tr>
+      <tr><td>Where you see what each component uses</td><td>In the token name.</td><td>In the component spec.</td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <div class="rows">
+    <div class="row"><span class="n">D6</span><h4>No per-component tokens</h4><p>Components use the semantic tokens directly. Which token each part uses is in the component spec.</p></div>
+    <div class="row"><span class="n">D7</span><h4>background, surface and fill are not mixed</h4><p><code>background</code> and <code>surface</code> are for layout only. <code>fill</code> is for components only.</p></div>
+    <div class="row"><span class="n">D8</span><h4>Dark is a section theme</h4><p>It is set with <code>data-theme="dark"</code> on a section. There is no dark mode for the whole site. A light block inside a dark section is marked with <code>data-theme="light"</code>.</p></div>
+    <div class="row"><span class="n">D9</span><h4>Themes need no Tailwind variant</h4><p>There are no <code>dark:</code> classes. The attribute changes the variables and the same classes repaint.</p></div>
+    <div class="row"><span class="n">D10</span><h4>Olive is the neutral, Rust is the brand</h4><p>There is no gray ramp. Rust is never used for errors: <code>danger</code> has its own red ramp. There are only two decorative accents, green and yellow.</p></div>
+    <div class="row"><span class="n">D11</span><h4>One disabled look, made with transparency</h4><p>It works on any background and for every variant.</p></div>
+    <div class="row"><span class="n">D12</span><h4>The Navbar is always dark</h4><p>Its background changes with the hero below it: Olive over a light hero, Moss over a dark one. In code this is automatic with <code>:has()</code>; a <code>tone</code> prop can force it.</p></div>
+  </div>
+</section>
+
+<!-- TYPE -->
+<section id="type">
+  <h2>Typography</h2>
+  <div class="block">
+    <h3>One family, two weights, fifteen styles</h3>
+    <p>The family is MD Nichrome. Each text style is a single class that sets size, line height, letter spacing and weight.</p>
+  </div>
+  <div class="scroll">
+  <table>
+    <thead><tr><th>Role</th><th>Styles</th><th>Desktop → mobile (px)</th><th>Weight</th><th>Use</th></tr></thead>
+    <tbody>
+      <tr><td><code>display</code></td><td>lg, md, sm</td><td>88 → 48, 72 → 44, 56 → 36</td><td>Bold 700</td><td>Hero and brand moments</td></tr>
+      <tr><td><code>heading</code></td><td>1, 2, 3</td><td>48 → 32, 36 → 28, 24 → 20</td><td>Bold 700</td><td>Section, block and card titles</td></tr>
+      <tr><td><code>heading</code></td><td>4, 5, 6</td><td>18, 16, 14 (fixed)</td><td>Bold 700</td><td>Small titles</td></tr>
+      <tr><td><code>body</code></td><td>lg, md, sm</td><td>18, 16, 14 (fixed)</td><td>Dark 500</td><td>Paragraphs</td></tr>
+      <tr><td><code>label</code></td><td>lg, md, sm</td><td>16, 14, 12 (fixed)</td><td>Bold 700</td><td>Buttons, links, inputs, tags</td></tr>
+    </tbody>
+  </table>
+  </div>
+  <p>"Dark" is the name the typeface gives its 500 weight. The <code>@font-face</code> rules must declare 500 and 700. Italic is <code>font-weight-dark</code> plus <code>font-style: italic</code>, not another weight.</p>
+  <div class="rows">
+    <div class="row"><span class="n">D13</span><h4>One class per text style</h4><p><code>text-heading-2</code> sets everything. In plain CSS it is the <code>font</code> shorthand plus a separate variable for letter spacing.</p></div>
+    <div class="row"><span class="n">D14</span><h4>The tag is structure, the style is visual</h4><p>The tag is chosen by hierarchy (a single <code>h1</code>) and the style by design. Never change the tag to get a size.</p></div>
+    <div class="row"><span class="n">D15</span><h4>Only display and heading 1 to 3 are fluid</h4><p>They use the same <code>clamp()</code> as spacing. Everything else measures the same on every screen.</p></div>
+  </div>
+</section>
+
+<!-- RULES -->
+<section id="rules">
+  <h2>Usage rules</h2>
+  <p>The structure is the usual one: primitives (<code>color-olive-950</code>) and semantic tokens that point to them (<code>color-text-neutral</code>).</p>
+  <div class="rows">
+    <div class="row"><span class="n">D16</span><h4>Semantic tokens only for color, typography and shadow</h4><p>Components never use <code>color-rust-500</code>, <code>font-size-md</code> or <code>shadow-sm</code> directly. Primitive colors have no Tailwind class.</p></div>
+    <div class="row"><span class="n">D17</span><h4>Three groups of primitives are allowed in components</h4><p><code>space-{scale}</code>, <code>radius-{size}</code> and <code>border-width-{value}</code>. They have no semantic layer on top.</p></div>
+    <div class="row"><span class="n">D18</span><h4>No raw values</h4><p>No hex, <code>px</code>, <code>rem</code> or z-index numbers for anything a token covers. No arbitrary Tailwind values such as <code>p-[13px]</code> either.</p></div>
+    <div class="row"><span class="n">D19</span><h4>Figma is the source of truth</h4><p>The token source files are JSON in DTCG format inside the repo. If Figma and the repo differ, the repo is updated.</p></div>
+  </div>
+</section>
+
+<!-- DELIVERABLE -->
+<section id="deliverable">
+  <h2>Deliverable</h2>
+  <p>Everything is in the <a href="https://github.com/Candid-leap/lets-botanize">Candid-leap/lets-botanize</a> repo.</p>
+  <div class="scroll">
+  <table>
+    <thead><tr><th>What</th><th>Where</th><th>Contents</th></tr></thead>
+    <tbody>
+      <tr><td>Tokens</td><td><code>tokens/*.tokens.json</code></td><td>Five JSON files in DTCG format: primitives, semantic light and dark, layout and typography.</td></tr>
+      <tr><td>Generated CSS</td><td><code>dist/tokens.css</code> <code>dist/tailwind.css</code></td><td>Built from the JSON with <code>npm run build</code>. Not edited by hand.</td></tr>
+      <tr><td>Icons</td><td><code>icons/</code></td><td>117 optimized SVGs: <code>ui</code>, <code>social</code>, <code>content</code> and <code>botanical</code>.</td></tr>
+      <tr><td>Specs</td><td><code>docs/specs/</code></td><td>One file per component, with the tokens each part uses.</td></tr>
+    </tbody>
+  </table>
+  </div>
+</section>
+
+<!-- QUESTIONS -->
+<section id="questions">
+  <h2>What we want to confirm with development</h2>
+  <p>We want to know if we are on the right track. A yes or no per point is enough; if it is a no, tell us what you would change.</p>
+  <div class="rows q">
+    <div class="row"><span class="n">Q1</span><h4>Are the token names right?</h4><p>Names such as <code>color-fill-brand-bold</code> or <code>space-section-xl</code>. Are they clear? Would you change anything before we start?</p></div>
+    <div class="row"><span class="n">Q2</span><h4>Can this be implemented in the project as it is?</h4><p>The tokens are output as CSS variables and reach Tailwind v4 with the same name. Do you see any problem with using them this way?</p></div>
+    <div class="row"><span class="n">Q3</span><h4>Does it work for you to have no per-component tokens?</h4><p>Each component uses the shared semantic tokens, and the spec says which one goes on each part. Do you prefer this, or do you miss per-component tokens?</p></div>
+    <div class="row"><span class="n">Q4</span><h4>Is the spacing scale right?</h4><p>It is the Tailwind convention (<code>p-6</code> = 24px), limited to the 20 steps in the design.</p></div>
+    <div class="row"><span class="n">Q5</span><h4>Is it clear when to use each spacing group?</h4><p>The scale inside components; <code>gap</code>, <code>section</code> and <code>page</code> for layout. Do you agree with that split?</p></div>
+    <div class="row"><span class="n">Q6</span><h4>Are the fluid values with <code>clamp()</code> right?</h4><p>Layout spacing and large titles grow continuously between mobile and desktop. Does that work for you, or do you prefer fixed values per breakpoint?</p></div>
+    <div class="row"><span class="n">Q7</span><h4>Does the typography work for you as it is?</h4><p>One class per text style, for example <code>text-heading-2</code>, which applies size, line height and weight.</p></div>
+    <div class="row"><span class="n">Q8</span><h4>Is anything missing before you can start?</h4><p>Anything you need that is not on this page.</p></div>
+    <div class="row"><span class="n">Q9</span><h4>What would you advise?</h4><p>From your experience on other projects, what would you do differently? Any comment or suggestion helps, even if it does not answer any of the questions above.</p></div>
+  </div>
+</section>
+
+<footer>Source: <code>docs/tokens.md</code>, the <code>tokens/</code> folder and the specs in the design system repo, checked against the Figma library. The typeface on this page is not the site's; the section capture does use MD Nichrome.</footer>
+
+</main>
+</body>
+</html>
